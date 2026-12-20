@@ -367,7 +367,12 @@
             const data = await resp.json();
             hideTyping();
             if (data.error) {
-                addMessage('❌ ' + (data.error.message || '请求失败，请检查API Key'), 'bot');
+                // 鉴权失败时给出更明确的提示
+                if (data.error.code === 'invalid_iam_token' || String(data.error.message).includes('invalid_iam_token')) {
+                    addMessage('❌ 鉴权失败（invalid_iam_token）。请确认：\n1. Key 是智谱开放平台 bigmodel.cn 创建的\n2. Key 完整复制（中间的点号不能漏）\n3. 没有多余空格\n4. Key 未过期/未停用', 'bot');
+                } else {
+                    addMessage('❌ ' + (data.error.message || '请求失败，请检查API Key'), 'bot');
+                }
             } else {
                 const reply = data.choices?.[0]?.message?.content || '没有回复';
                 addMessage(reply, 'bot');
