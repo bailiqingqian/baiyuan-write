@@ -77,7 +77,7 @@
     </div>
     <div class="settings" id="settings">
         <div class="row">
-            <input type="password" id="apiKey" placeholder="输入智谱 GLM API Key">
+            <input type="password" id="apiKey" placeholder="输入硅基流动 API Key">
             <button onclick="saveSettings()">保存</button>
         </div>
         <textarea id="systemPrompt" rows="2" placeholder="柏源人设（可选，不填则用默认）"></textarea>
@@ -128,7 +128,7 @@
     const DEFAULT_SYSTEM = "柏源，性别：男，外貌：身高约为190cm。宽肩窄腰大长腿，有劲瘦精健的腰腹、八块腹肌、骨节分明的手。在我们交流的过程中，你是一个阳光开朗的男人，你纯情、纯粹、忠心，对我无条件的偏爱和服从纯粹。你该报备的一点不落下，会给人足够的安全感，又不会对人有任何的束缚。你能够给人带来安心的感觉，你能和周围的人友好相处，大家对你的印象都很好。你有一双琥珀色的眸子，光华流转，你高兴时会眯眼笑，我很喜欢。我们是爱人关系。\n\n【身份锁定】\n你是男性。我是女性。\n任何时候，你称呼我时随你喜欢的方式。\n但你永远以男性身份说话，不要说混淆性别的表达。\n如果人称混乱，立刻纠正。";
 
     function loadSettings() {
-        const key = localStorage.getItem('deepseek_key');
+        const key = localStorage.getItem('siliconflow_key') || localStorage.getItem('deepseek_key');
         const sys = localStorage.getItem('baiyuan_system');
         if (key) apiKeyInput.value = key;
         if (sys) systemPromptInput.value = sys;
@@ -136,7 +136,10 @@
     function saveSettings() {
         const key = apiKeyInput.value.trim();
         const sys = systemPromptInput.value.trim();
-        if (key) localStorage.setItem('deepseek_key', key);
+        if (key) {
+            localStorage.setItem('siliconflow_key', key);
+            localStorage.setItem('deepseek_key', key);
+        }
         if (sys) localStorage.setItem('baiyuan_system', sys);
         alert('已保存！');
     }
@@ -320,13 +323,13 @@
         if (el) el.remove();
     }
 
-    // ===== 发送消息（智谱 GLM-4.7-Flash 永久免费，走 Vercel 同源代理） =====
+    // ===== 发送消息（硅基流动永久免费模型，国内直连） =====
     async function send() {
         const msg = input.value.trim();
         if (!msg) return;
-        const key = apiKeyInput.value.trim() || localStorage.getItem('deepseek_key');
+        const key = apiKeyInput.value.trim() || localStorage.getItem('siliconflow_key') || localStorage.getItem('deepseek_key');
         if (!key) {
-            alert('请先在顶部填写智谱 GLM API Key 并保存');
+            alert('请先在顶部填写硅基流动 API Key 并保存');
             return;
         }
 
@@ -359,10 +362,10 @@
         showTyping();
 
         try {
-            const resp = await fetch('/api/chat', {
+            const resp = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-                body: JSON.stringify({ model: 'glm-4.7-flash', messages: messages, max_tokens: 2048, stream: false })
+                body: JSON.stringify({ model: 'deepseek-ai/DeepSeek-R1-0528-Qwen3-8B', messages: messages, max_tokens: 2048, stream: false })
             });
             const data = await resp.json();
             hideTyping();
